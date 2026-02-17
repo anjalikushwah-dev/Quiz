@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mock Interview Quiz + Certificate System</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+min-height:100vh;
+background:linear-gradient(135deg,#020617,#0f172a,#1e293b);
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.app{
+width:520px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:20px;
+padding:25px;
+box-shadow:0 0 40px rgba(0,0,0,0.6);
+}
+
+h2{text-align:center;margin-bottom:10px;}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+button{
+background:linear-gradient(90deg,#38bdf8,#0ea5e9);
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+
+.hide{display:none;}
+
+.header{display:flex;justify-content:space-between;align-items:center;}
+
+.progress{
+height:8px;
+background:rgba(255,255,255,0.2);
+border-radius:10px;
+overflow:hidden;
+margin:10px 0;
+}
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#22c55e,#38bdf8);
+transition:0.4s;
+}
+
+.question{margin:12px 0;font-size:17px;}
+
+.options button{
+background:rgba(255,255,255,0.15);
+text-align:left;
+}
+
+.options button.correct{background:linear-gradient(90deg,#22c55e,#4ade80);}
+.options button.wrong{background:linear-gradient(90deg,#ef4444,#f87171);}
+
+.timer{font-size:14px;color:#38bdf8;}
+
+.actions{display:flex;gap:10px;}
+.skip{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+
+/* Certificate UI */
+#certificatePage{
+position:fixed;
+inset:0;
+background:#e5e7eb;
+display:none;
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.cert-container{
+width:900px;
+padding:50px;
+background:white;
+color:#111;
+border-radius:20px;
+border:12px solid #0ea5e9;
+text-align:center;
+position:relative;
+}
+
+.cert-id{
+position:absolute;
+top:20px;
+right:25px;
+font-size:13px;
+color:#444;
+}
+
+.cert-title{
+font-size:42px;
+font-weight:800;
+color:#0ea5e9;
+margin-bottom:10px;
+}
+
+.cert-sub{
+font-size:18px;
+margin-bottom:30px;
+}
+
+.cert-name{
+font-size:36px;
+font-weight:700;
+margin:20px 0;
+color:#020617;
+}
+
+.cert-course{
+font-size:22px;
+margin:10px 0;
+}
+
+.cert-footer{
+display:flex;
+justify-content:space-between;
+margin-top:60px;
+padding:0 60px;
+}
+
+.cert-sign{
+text-align:center;
+width:200px;
+}
+
+.cert-sign img{
+width:140px;
+height:60px;
+object-fit:contain;
+}
+
+.cert-btns{
+display:flex;
+gap:15px;
+margin-top:25px;
+justify-content:center;
+}
+
+.cert-btns button{
+width:180px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app" id="mainApp">
+
+<!-- START -->
+<div id="startBox">
+<h2>💼 Mock Interview Quiz</h2>
+<input id="username" placeholder="Enter your name">
+<select id="subject">
+<option value="html">HTML</option>
+<option value="css">CSS</option>
+<option value="js">JavaScript</option>
+</select>
+<select id="level">
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+</select>
+<button id="startBtn">Start Test</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizBox" class="hide">
+<div class="header">
+<p id="userDisplay"></p>
+<p class="timer">⏳ <span id="time">15</span>s</p>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress"></div></div>
+
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+
+<div class="actions">
+
+<button class="skip" id="skipBtn">Skip</button>
+<button id="nextBtn">Next</button>
+</div>
+</div>
+
+<!-- RESULT -->
+<div id="resultBox" class="hide">
+<h2>📊 Result</h2>
+<h3 id="finalScore"></h3>
+<p id="finalMsg"></p>
+<button id="restartBtn">New Test</button>
+<button id="certBtn" class="hide">🎓 View Certificate</button>
+</div>
+
+</div>
+
+<!-- CERTIFICATE -->
+<div id="certificatePage">
+<div class="cert-container" id="certificate">
+<div class="cert-id">Certificate ID: <span id="certId"></span></div>
+
+<div class="cert-title">Certificate of Completion</div>
+<div class="cert-sub">This certificate is proudly presented to</div>
+
+<div class="cert-name" id="certName"></div>
+
+<div class="cert-course" id="certCourse"></div>
+<div class="cert-course" id="certLevel"></div>
+
+<div class="cert-footer">
+<div class="cert-sign">
+<img src="images/sign1.jpg">
+<hr>
+<p>Instructor</p>
+</div>
+<div class="cert-sign">
+<img src="images/sign2.jpg">
+<hr>
+<p>Authorized Sign</p>
+</div>
+</div>
+
+<div class="cert-btns">
+<button onclick="printCert()">🖨 Print</button>
+<button onclick="downloadCert()">⬇ Download PDF</button>
+</div>
+
+</div>
+</div>
+
+<script>
+/* ================= QUESTIONS ================= */
+const data={
+html:{
+easy:[
+{q:"HTML stands for?",o:["High Text ML","Hyper Text Markup Language","Hyper Tool","Hyperlink Text"],a:1},
+{q:"<a> tag used for?",o:["Image","Table","Link","List"],a:2},
+{q:"HTML tag for image?",o:["<image>","<pic>","<src>","<img>"],a:3},
+{q:"HTML tag for line break?",o:["<lb>","<hr>","<br>","<break>"],a:2},
+{q:"HTML tag for heading?",o:["<head>","<h1>","<p>","<title>"],a:1},
+{q:"HTML tag for list?",o:["<div>","<span>","<ul>","<form>"],a:2},
+{q:"<title> tag used for?",o:["Tab name","Image","Link","Style"],a:0},
+{q:"HTML file extension?",o:[".css",".html",".js",".txt"],a:1},
+{q:"<p> tag means?",o:["Paragraph","Page","Print","Post"],a:0},
+{q:"HTML is?",o:["Programming","DB","Markup Language","OS"],a:2}
+],
+medium:[
+{q:"Semantic HTML means?",o:["Color tags","Meaningful tags","JS tags","CSS tags"],a:1},
+{q:"<section> tag used for?",o:["Image","Section","Form","Input"],a:1},
+{q:"<article> used for?",o:["Nav","Independent content","Footer","Header"],a:1},
+{q:"Form method POST is for?",o:["Style","Secure data","Design","Image"],a:1},
+{q:"meta tag used for?",o:["Image","Audio","SEO","Video"],a:2},
+{q:"iframe is?",o:["Embed page","Image","Style","Script"],a:0},
+{q:"<nav> tag is for?",o:["News","Notes","None","Navigation"],a:3},
+{q:"<header> tag means?",o:["Footer","Image","Top section","Script"],a:2},
+{q:"<footer> used for?",o:["Top","Side","Bottom section","None"],a:2},
+{q:"input type password?",o:["Number","Hidden text","Email","Text"],a:1}
+],
+
+hard:[
+{q:"Shadow DOM is?",o:["Global DOM","Scoped DOM","JS DOM","CSS DOM"],a:1},
+{q:"Microdata used for?",o:["Design","Layout","SEO","Script"],a:2},
+{q:"Web components include?",o:["Custom Elements","Only HTML","Only CSS","Only JS"],a:0},
+{q:"ARIA used for?",o:["Animation","Audio","Auth","Accessibility"],a:3},
+{q:"HTML template tag?",o:["Script","Reusable DOM","Style","Meta"],a:1},
+{q:"Slot tag used in?",o:["Web Components","Forms","Tables","Images"],a:0},
+{q:"DOCTYPE defines?",o:["CSS","JS","HTML version","Server"],a:2},
+{q:"Canvas is?",o:["DB","Graphics API","CSS","HTML only"],a:1},
+{q:"SVG is?",o:["Raster","Video","Vector Graphics","Audio"],a:2},
+{q:"IndexedDB is?",o:["Server DB","Browser DB","Cache","Cloud"],a:3}
+]
+},
+
+css:{
+easy:[
+{q:"CSS is used for?",o:["Structure","Styling","Database","Backend"],a:1},
+{q:"Which property changes text color?",o:["font-style","background","color","border"],a:2},
+{q:"CSS file extension?",o:[".html",".js",".css",".json"],a:2},
+{q:"Which selector selects id?",o:[".","#","*","@"],a:1},
+{q:"Which property sets background color?",o:["color","bgcolor","background-color","style"],a:2},
+{q:"Which property sets font size?",o:["text-size","font-size","size","font-style"],a:1},
+{q:"Margin is used for?",o:["Inside space","Outside space","Border","Text"],a:1},
+{q:"Padding is used for?",o:["Outside space","Border","Inside space","Margin"],a:2},
+{q:"Which symbol selects class?",o:["#",".","*","$"],a:1},
+{q:"CSS can be added using?",o:["Inline","Internal","External","All of these"],a:3}
+],
+medium:[
+{q:"Position absolute works relative to?",o:["Parent","Viewport","Document","Screen"],a:0},
+{q:"Flexbox is used for?",o:["Grid only","Layout alignment","Animation","Forms"],a:1},
+{q:"Grid is used for?",o:["Layout system","Font styling","Border styling","Audio"],a:0},
+{q:"Overflow hidden means?",o:["Scroll","Visible","Hide extra content","Resize"],a:2},
+{q:"Media queries used for?",o:["SEO","Responsive design","Database","JS"],a:1},
+{q:"z-index works on?",o:["Inline","Positioned elements","All elements","None"],a:1},
+{q:"Display none means?",o:["Invisible but space","Hidden with space","Removed from layout","Transparent"],a:2},
+{q:"Relative position means?",o:["Fixed to screen","Relative to itself","Relative to body","Absolute"],a:1},
+{q:"Box model includes?",o:["Margin","Padding","Border","All of these"],a:3},
+{q:"vh unit means?",o:["Viewport height","Viewport width","Font height","Pixel"],a:0}
+],
+
+hard:[
+{q:"BEM stands for?",o:["Block Element Modifier","Basic Element Model","Browser Event Model","Box Element Margin"],a:0},
+{q:"Specificity priority highest?",o:["Element","Class","Inline style","ID"],a:2},
+{q:"Pseudo element example?",o:["::before",":hover",".class","#id"],a:0},
+{q:"Transform rotate used for?",o:["Color","Rotation","Margin","Padding"],a:1},
+{q:"Transition is used for?",o:["Instant change","Smooth change","Layout","Flex"],a:1},
+{q:"CSS variables declared using?",o:["--var","$var","@var","#var"],a:0},
+{q:"Backdrop-filter is for?",o:["Text","Background blur","Border","Flex"],a:1},
+{q:"Aspect-ratio used for?",o:["Width only","Height only","Maintain ratio","Font"],a:2},
+{q:"Clamp() used for?",o:["Responsive sizing","Color","Image","Audio"],a:0},
+{q:"Object-fit cover means?",o:["Stretch","Contain","Crop to fill","Repeat"],a:2}
+]
+},
+
+js:{
+easy:[
+{q:"Which keyword declares variable?",o:["int","var","define","letit"],a:1},
+{q:"Which symbol is for comment?",o:["//","<!--","##","**"],a:0},
+{q:"Array is?",o:["Collection","Single value","Style","Tag"],a:0},
+{q:"Which method shows alert?",o:["console.log","alert()","prompt()","print()"],a:1},
+{q:"typeof is used for?",o:["Check type","Check value","Loop","Array"],a:0},
+{q:"DOM stands for?",o:["Document Object Model","Data Object Model","Design Object Model","None"],a:0},
+{q:"Which is string?",o:["123","true","'Hello'","null"],a:2},
+{q:"Boolean values?",o:["Yes/No","True/False","1/0 only","String"],a:1},
+{q:"Function keyword?",o:["func","function","define","method"],a:1},
+{q:"NaN means?",o:["Not a Node","Not a Number","New Array","Null and None"],a:1}
+],
+medium:[
+{q:"Closure is?",o:["Loop","Object","Function + lexical scope","Array"],a:2},
+{q:"Promise used for?",o:["Sync code","Async handling","Loop","DOM"],a:1},
+{q:"setTimeout does?",o:["Repeat","Delay execution","Stop code","Reload"],a:1},
+{q:"Arrow function syntax?",o:["()=>{}","function()","->","<>"],a:0},
+{q:"map() returns?",o:["New array","Boolean","Object","Nothing"],a:0},
+{q:"Event bubbling means?",o:["Downwards","Upwards propagation","Stop event","Async"],a:1},
+{q:"LocalStorage stores?",o:["Temporary","Permanent browser data","Server data","API"],a:1},
+{q:"JSON.parse used for?",o:["Stringify","Convert string to object","Loop","Print"],a:1},
+{q:"Spread operator?",o:["...","***","&&&","==="],a:0},
+{q:"Destructuring used for?",o:["Break loop","Extract values","Create class","Sort"],a:1}
+],
+
+hard:[
+{q:"Prototype chain means?",o:["Loop","Scope","Inheritance","Closure"],a:2},
+{q:"Debouncing used for?",o:["API optimization","Animation","DOM","CSS"],a:0},
+{q:"Event loop handles?",o:["Sync","Async tasks","CSS","HTML"],a:1},
+{q:"Hoisting applies to?",o:["Variables & functions","Only CSS","Only DOM","None"],a:0},
+{q:"Currying means?",o:["Nested loops","Function returning function","Array method","Promise"],a:1},
+{q:"IIFE means?",o:["Immediate function","Loop","Class","API"],a:0},
+{q:"Call apply difference?",o:["Context binding","Loop","Array","Scope"],a:0},
+{q:"WeakMap stores?",o:["Strong refs","Weak refs","Array","String"],a:1},
+{q:"Module type in ES6?",o:["import/export","require only","None","link"],a:0},
+{q:"Optional chaining?",o:["?.","??","&&","||"],a:0}
+]
+}
+};
+
+/* ================= LOGIC ================= */
+const startBox=document.getElementById("startBox");
+const quizBox=document.getElementById("quizBox");
+const resultBox=document.getElementById("resultBox");
+const certBtn=document.getElementById("certBtn");
+
+const usernameInput=document.getElementById("username");
+const subjectSelect=document.getElementById("subject");
+const levelSelect=document.getElementById("level");
+const userDisplay=document.getElementById("userDisplay");
+const timeEl=document.getElementById("time");
+const progressEl=document.getElementById("progress");
+const questionEl=document.getElementById("question");
+const optionsEl=document.getElementById("options");
+const finalScoreEl=document.getElementById("finalScore");
+const finalMsgEl=document.getElementById("finalMsg");
+
+const certificatePage=document.getElementById("certificatePage");
+const certName=document.getElementById("certName");
+const certCourse=document.getElementById("certCourse");
+const certLevel=document.getElementById("certLevel");
+const certId=document.getElementById("certId");
+
+let quiz=[],index=0,score=0,selected=false,timer,timeLeft=15;
+let userName="",subject="",level="";
+
+document.getElementById("startBtn").onclick=startQuiz;
+document.getElementById("nextBtn").onclick=next;
+document.getElementById("skipBtn").onclick=skip;
+document.getElementById("restartBtn").onclick=restart;
+certBtn.onclick=showCertificate;
+
+function startQuiz(){
+userName=usernameInput.value.trim();
+if(userName===""){alert("Enter name");return;}
+subject=subjectSelect.value;
+level=levelSelect.value;
+
+quiz=[...data[subject][level]].sort(()=>Math.random()-0.5);
+index=0;score=0;
+
+startBox.classList.add("hide");
+quizBox.classList.remove("hide");
+
+userDisplay.innerText=`👤 ${userName} | ${subject.toUpperCase()} | ${level.toUpperCase()}`;
+loadQuestion();
+}
+
+function loadQuestion(){
+selected=false;
+timeLeft=15;
+timeEl.innerText=timeLeft;
+startTimer();
+
+const q=quiz[index];
+questionEl.innerText=q.q;
+progressEl.style.width=((index+1)/quiz.length*100)+"%";
+
+optionsEl.innerHTML="";
+q.o.forEach((x,i)=>{
+const b=document.createElement("button");
+b.innerText=x;
+b.onclick=()=>select(b,i);
+optionsEl.appendChild(b);
+});
+}
+
+function startTimer(){
+clearInterval(timer);
+timer=setInterval(()=>{
+timeLeft--;
+timeEl.innerText=timeLeft;
+if(timeLeft<=0){clearInterval(timer);next();}
+},1000);
+}
+
+function select(btn,i){
+if(selected)return;
+selected=true;
+clearInterval(timer);
+const correct=quiz[index].a;
+
+document.querySelectorAll(".options button").forEach((b,ind)=>{
+if(ind===correct)b.classList.add("correct");
+if(ind===i && i!==correct)b.classList.add("wrong");
+});
+
+if(i===correct)score++;
+}
+
+function next(){
+clearInterval(timer);
+index<quiz.length-1?(index++,loadQuestion()):finish();
+}
+
+function skip(){next();}
+
+function finish(){
+quizBox.classList.add("hide");
+resultBox.classList.remove("hide");
+
+finalScoreEl.innerText=`Score: ${score}/${quiz.length}`;
+
+let eligible = score >= 7;   // ✅ CERTIFICATE CONDITION
+
+finalMsgEl.innerText = eligible
+? "🎉 Congratulations! Certificate Unlocked"
+: "❌ Minimum 7 marks required for certificate";
+
+if(eligible) certBtn.classList.remove("hide");
+}
+
+function restart(){
+resultBox.classList.add("hide");
+startBox.classList.remove("hide");
+certBtn.classList.add("hide");
+}
+
+/* CERTIFICATE */
+function showCertificate(){
+document.getElementById("mainApp").classList.add("hide");
+certificatePage.style.display="flex";
+
+certName.innerText=userName;
+certCourse.innerText=`Subject: ${subject.toUpperCase()}`;
+certLevel.innerText=`Level: ${level.toUpperCase()} CERTIFIED`;
+
+certId.innerText="CERT-"+Date.now().toString().slice(-6)+"-"+Math.floor(Math.random()*1000);
+}
+
+/* PRINT */
+function printCert(){
+window.print();
+}
+
+/* DOWNLOAD PDF */
+function downloadCert(){
+window.print();
+}
+</script>
+
+</body>
+</html>
